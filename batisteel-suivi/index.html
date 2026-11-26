@@ -545,7 +545,7 @@ function renderDrawer(){
   '<div class="sec"><h4>Boîte mail <span class="r"><button class="btn sm" type="button" id="dSync"'+(S.syncBusy[p.id]?" disabled":"")+">"+(S.syncBusy[p.id]?"Lecture…":"Vérifier les emails")+'</button><button class="btn sm steel" type="button" id="dIA"'+(S.iaBusy[p.id]?" disabled":"")+">"+(S.iaBusy[p.id]?"Analyse…":"Analyser avec Claude")+"</button></span></h4>"+
    (emailsOf(p).length?"":'<p class="note">Ajoutez l\'adresse email du client (section Coordonnées) pour retrouver ses messages.</p>')+
    (threads.length?'<div class="threads">'+threads.map(t=>'<div class="thread"><span class="pill '+(t.fromClient?"acc":"ok")+'">'+(t.fromClient?"À répondre":"Répondu")+'</span><span class="sj" title="'+esc(t.subject)+'">'+esc(t.subject||"(sans objet)")+' <span class="muted">· '+fmtD(t.lastDate,true)+"</span></span>"+(t.url?'<a href="'+esc(t.url)+'" target="_blank" rel="noopener">Ouvrir</a>':"<span></span>")+"</div>").join("")+"</div>":
-     (mail.syncedAt?'<p class="note">Aucun échange trouvé sur les 120 derniers jours.</p>':""))+
+     (mail.syncedAt?'<p class="note">Aucun échange trouvé sur les 12 derniers mois.</p>':""))+
    (mail.syncedAt?'<p class="note">Vérifié le '+fmtD(mail.syncedAt,true)+"</p>":"")+
    (S.mailErrFor&&S.mailErrFor[p.id]?'<p class="err">'+esc(S.mailErrFor[p.id])+"</p>":"")+
    (ia?'<div class="ia" style="margin-top:10px"><div class="k">Analyse Claude · '+fmtD(ia.at,true)+"</div><div>"+esc(ia.resume||"")+"</div>"+
@@ -668,7 +668,7 @@ async function syncOne(p,interactive){
   S.syncBusy[p.id]=true;if(interactive&&S.openId===p.id)renderDrawer();
   S.mailErrFor=S.mailErrFor||{};delete S.mailErrFor[p.id];
   try{
-    const query="("+em.map(e=>"from:"+e+" OR to:"+e+" OR cc:"+e).join(" OR ")+") newer_than:120d -in:draft";
+    const query="("+em.map(e=>"from:"+e+" OR to:"+e+" OR cc:"+e).join(" OR ")+") newer_than:1y -in:draft";
     const r=await mcp.callTool("Gmail","search_threads",{query,pageSize:8});
     const list=((r.payload&&r.payload.threads)||[]).slice(0,8);const threads=[];
     for(const t of list){
